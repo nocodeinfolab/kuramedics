@@ -1114,3 +1114,18 @@
     width: 100%;
   }
 }
+@media (max-width: 899px) {
+ 
+  .admin-booking-row .admin-row__top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .admin-booking-page .admin-row__title {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+  }
+}
