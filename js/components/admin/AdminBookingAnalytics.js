@@ -527,9 +527,21 @@ export default class AdminBookingAnalytics extends Component {
   }
 
   update() {
-    if (!this.el) return;
-    const tree = this.render();
-    const nodes = (Array.isArray(tree) ? tree : [tree]).flat().filter(Boolean);
-    this.el.replaceChildren(...nodes);
+  if (!this.el) return;
+
+  const prevTabs = this.el.querySelector(".admin-booking-tabs");
+  const prevScrollLeft = prevTabs ? prevTabs.scrollLeft : 0;
+
+  const tree = this.render();
+  const nodes = (Array.isArray(tree) ? tree : [tree]).flat().filter(Boolean);
+  this.el.replaceChildren(...nodes);
+
+  const nextTabs = this.el.querySelector(".admin-booking-tabs");
+  if (nextTabs) {
+    nextTabs.scrollLeft = prevScrollLeft;
+    requestAnimationFrame(() => {
+      if (nextTabs.isConnected) nextTabs.scrollLeft = prevScrollLeft;
+    });
   }
+}
 }
