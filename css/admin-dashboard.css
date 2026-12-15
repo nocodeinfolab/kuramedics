@@ -918,4 +918,199 @@
 .admin-booking-row__reason {
   max-width: 100%;
   overflow: hidden;
-  text-overflow: ell
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-booking-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.admin-booking-stat {
+  background: #fff;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-booking-stat__label {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #8a849e;
+  font-weight: 700;
+}
+
+.admin-booking-stat__value {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--admin-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-booking-stat__value.is-success { color: #0f9f6e; }
+.admin-booking-stat__value.is-danger { color: #dc2626; }
+.admin-booking-stat__value.is-warning { color: #b45309; }
+.admin-booking-stat__value.is-info { color: var(--admin-accent-strong); }
+
+.admin-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-pagination__actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ===== Responsive ======================================================== */
+@media (min-width: 900px) {
+  .admin-dashboard__content {
+    padding-left: var(--space-7);
+    padding-right: var(--space-7);
+  }
+}
+
+@media (max-width: 899px) {
+  .admin-sidebar {
+    display: none;
+  }
+
+  .admin-dashboard__main {
+    margin-inline-start: 0;
+    padding-bottom: calc(var(--admin-mobile-nav-h) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .admin-topbar {
+    height: 60px;
+    padding: 0 var(--space-4);
+  }
+
+  .admin-topbar__breadcrumb,
+  .admin-review-pill {
+    display: none;
+  }
+
+  .admin-topbar__mobile-brand {
+    display: flex;
+  }
+
+  .admin-topbar__avatar {
+    display: inline-flex;
+  }
+
+  .admin-dashboard__content {
+    padding: var(--space-5) var(--space-4) var(--space-6);
+  }
+
+  .admin-bottom-nav {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--admin-mobile-nav-h) + env(safe-area-inset-bottom, 0px));
+    padding: 4px 4px env(safe-area-inset-bottom, 0px);
+    background: #fff;
+    border-top: 1px solid var(--admin-line);
+    z-index: 60;
+    align-items: stretch;
+    justify-content: space-around;
+  }
+
+  .admin-bottom-nav__item {
+    flex: 1;
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: #7a7590;
+    font-size: 0.64rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 2px;
+    position: relative;
+    min-width: 0;
+  }
+
+  .admin-bottom-nav__icon {
+    width: 48px;
+    height: 28px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: background var(--duration-fast) var(--ease-out);
+  }
+
+  .admin-bottom-nav__item--active {
+    color: var(--admin-accent);
+  }
+
+  .admin-bottom-nav__item--active .admin-bottom-nav__icon {
+    background: var(--admin-accent-soft);
+  }
+
+  .admin-bottom-nav__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
+  .admin-bottom-nav__badge {
+    position: absolute;
+    top: -4px;
+    right: 2px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--admin-badge);
+    color: var(--admin-badge-ink);
+    font-size: 0.6rem;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .admin-header {
+    margin-bottom: var(--space-5);
+  }
+
+  .admin-header__actions {
+    width: 100%;
+  }
+
+  .admin-booking-row__badges {
+    justify-content: flex-start;
+  }
+
+  .admin-booking-doctor-filter {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-booking-doctor-filter .admin-form-select {
+    width: 100%;
+  }
+}
