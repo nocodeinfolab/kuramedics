@@ -5842,3 +5842,28 @@
     opacity: 0.7;
     cursor: progress;
 }
+.pc-pay-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  background: #f8f7fc;
+  border: 1px solid #e9e7f2;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+}
+
+.pc-pay-breakdown__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #4a4560;
+}
+
+.pc-pay-breakdown__row--total {
+  padding-top: 6px;
+  border-top: 1px solid #e9e7f2;
+  font-weight: 700;
+  color: #1d1531;
+}
