@@ -9,6 +9,7 @@ import AdminSubscriptionSettings from "./AdminSubscriptionSettings.js";
 import AdminAppUpdates from "./AdminAppUpdates.js";
 import AdminRefundRequests from "./AdminRefundRequests.js";
 import AdminBookingAnalytics from "./AdminBookingAnalytics.js";
+import AdminWeeklyEarnings from "./AdminWeeklyEarnings.js";
 
 const Icons = {
   grid: () => h("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" },
@@ -58,6 +59,10 @@ const Icons = {
   plus: () => h("svg", { width: "17", height: "17", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2.6", "stroke-linecap": "round" },
     h("line", { x1: "12", y1: "5", x2: "12", y2: "19" }),
     h("line", { x1: "5", y1: "12", x2: "19", y2: "12" })),
+  
+  trendingUp: () => h("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" },
+  h("polyline", { points: "23 6 13.5 15.5 8.5 10.5 1 18" }),
+  h("polyline", { points: "17 6 23 6 23 12" })),
 };
 
 const unwrap = (res) => (res && res.data !== undefined ? res.data : res);
@@ -84,6 +89,7 @@ export default class AdminDashboardPage extends Component {
       { id: "verifications", label: "Verifications", icon: Icons.shield, badgeKey: "pendingCount", group: "Review Queue" },
       { id: "refunds", label: "Refunds", icon: Icons.refund, badgeKey: "pendingRefundCount", group: "Review Queue" },
       { id: "bookings", label: "Bookings", icon: Icons.calendar, group: "Manage" },
+      { id: "earnings", label: "Weekly Earnings", icon: Icons.trendingUp, group: "Manage" },
       { id: "users", label: "Users", icon: Icons.people, group: "Manage" },
       { id: "subscription", label: "Subscription Settings", icon: Icons.settings, group: "Manage" },
       { id: "updates", label: "App Updates", icon: Icons.refresh, group: "Manage" },
@@ -600,6 +606,9 @@ export default class AdminDashboardPage extends Component {
         break;
       case "bookings":
         instance = new AdminBookingAnalytics();
+        break;
+      case "earnings":
+        instance = new AdminWeeklyEarnings();
         break;
       case "users":
         instance = new AdminUsers();
