@@ -986,6 +986,11 @@ export default class PatientCare extends Component {
         }
 
         if (!isPaid) {
+            const base = Number(booking.consultation_fee_amount || 0);
+            const markup = Number(booking.platform_markup || 0);
+            const total = Number(booking.total_payable ?? base + markup);
+            const hasBreakdown = markup > 0 && base > 0;
+
             return h(
                 "div",
                 { class: "pc-pay-box" },
@@ -994,6 +999,21 @@ export default class PatientCare extends Component {
                     { class: "pc-pay-text" },
                     "Your doctor has confirmed this appointment time. Complete payment to unlock messaging and start your consultation."
                 ),
+                hasBreakdown
+                    ? h(
+                          "div",
+                          { class: "pc-pay-breakdown" },
+                          h("div", { class: "pc-pay-breakdown__row" },
+                              h("span", null, "Consultation fee"),
+                              h("span", null, `₦${base.toLocaleString()}`)),
+                          h("div", { class: "pc-pay-breakdown__row" },
+                              h("span", null, "Service fee"),
+                              h("span", null, `₦${markup.toLocaleString()}`)),
+                          h("div", { class: "pc-pay-breakdown__row pc-pay-breakdown__row--total" },
+                              h("span", null, "Total"),
+                              h("span", null, `₦${total.toLocaleString()}`))
+                      )
+                    : null,
                 h(
                     "button",
                     {
@@ -1008,7 +1028,7 @@ export default class PatientCare extends Component {
                         null,
                         isPaying
                             ? "Redirecting…"
-                            : `Pay Now${booking.consultation_fee_amount ? ` · ₦${Number(booking.consultation_fee_amount).toLocaleString()}` : ""}`
+                            : `Pay Now${total > 0 ? ` · ₦${total.toLocaleString()}` : ""}`
                     )
                 )
             );
