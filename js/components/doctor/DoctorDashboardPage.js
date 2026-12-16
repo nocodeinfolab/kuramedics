@@ -318,6 +318,7 @@ export default class DoctorDashboardPage extends Component {
 
             const hasChanged = JSON.stringify(freshDoctor) !== JSON.stringify(this.doctor);
             this.doctor = freshDoctor;
+            window.dispatchEvent(new CustomEvent("doctor:updated", { detail: { doctor: this.doctor } }));
 
             if (!silent) {
                 console.log("Doctor profile loaded successfully.");
@@ -432,7 +433,12 @@ export default class DoctorDashboardPage extends Component {
         const instance = new MessagingPage(
             this.doctor,
             this.socket,
-            (count) => this.onMessagesRead(count)
+            (count) => this.onMessagesRead(count),
+            (tabId, settingsView) => {
+                this.activeTab = tabId;
+                this.settingsView = settingsView;
+                this.updatePage();
+            }
         );
         this._tabInstances.messages = instance;
 
