@@ -95,6 +95,14 @@ export default class MessagingPage extends Component {
     }
 
     async afterMount() {
+        this._doctorListener = (e) => {
+            if (e.detail?.doctor) {
+                this.doctor = { ...this.doctor, ...e.detail.doctor };
+                this.update();
+            }
+        };
+        window.addEventListener("doctor:updated", this._doctorListener);
+    
         await this.loadConversations({});
     }
 
@@ -103,6 +111,10 @@ export default class MessagingPage extends Component {
         this.clearPendingFile();
         if (this.activeConversationId) {
             this.socket?.emit("conversation:leave", { conversationId: this.activeConversationId });
+        }
+        if (this._doctorListener) {
+            window.removeEventListener("doctor:updated", this._doctorListener);
+            this._doctorListener = null;
         }
     }
     isSubscriptionRestricted() {
