@@ -419,7 +419,7 @@ renderStatusBanner() {
         const note = {
             past_due: "Your last payment didn't go through. Resolve it to keep your plan benefits.",
             expiring: "Your plan is about to expire. Renew to avoid losing your benefits.",
-            expired: "Your plan has expired. Renew to restore your benefits."
+            expired: "Your plan has expired. Renew to restore your benefits.",
             suspended: "Your plan is suspended due to non-payment. Renew to restore access."
         }[status];
     
