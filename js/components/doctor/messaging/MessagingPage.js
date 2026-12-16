@@ -48,11 +48,12 @@ const getInitials = name => {
 };
 
 export default class MessagingPage extends Component {
-    constructor(doctor, socket, onMessagesRead) {
+    constructor(doctor, socket, onMessagesRead, onNavigate) {
         super();
         this.doctor = doctor ?? {};
         this.socket = socket ?? null;
         this.onMessagesRead = onMessagesRead ?? (() => {});
+        this.onNavigate = typeof onNavigate === "function" ? onNavigate : null;
 
         this.loading = true;
         this.errorMessage = "";
@@ -103,6 +104,28 @@ export default class MessagingPage extends Component {
         if (this.activeConversationId) {
             this.socket?.emit("conversation:leave", { conversationId: this.activeConversationId });
         }
+    }
+    isSubscriptionRestricted() {
+        const restricted = Boolean(this.doctor?.subscription_access_restricted);
+        const status = (this.doctor?.subscription_status || "").toLowerCase();
+        return restricted || status === "suspended";
+    }
+    
+    isRestrictionError(error) {
+        if (!error) return false;
+        if (error.code === "DOCTOR_SUBSCRIPTION_RESTRICTED") return true;
+        const msg = error.message || "";
+        return /subscription.*(overdue|suspended|expired)/i.test(msg);
+    }
+    
+    handleRestrictionError(error) {
+        
+        this.doctor = {
+            ...this.doctor,
+            subscription_access_restricted: true,
+            subscription_message: error.message || "Your subscription is overdue. Renew to send messages.",
+        };
+        this.messagesError = this.doctor.subscription_message;
     }
 
     // ---------- Data loading ----------
@@ -319,6 +342,7 @@ export default class MessagingPage extends Component {
 
     pickFile() {
         if (this.uploading || this.sending || !this.activeConversationId) return;
+        if (this.isSubscriptionRestricted()) return; 
     
         const input = document.createElement("input");
         input.type = "file";
@@ -424,7 +448,11 @@ export default class MessagingPage extends Component {
             this.messageDraft = "";
         } catch (err) {
             console.error("Upload failed:", err);
-            this.messagesError = err.message || "Failed to upload file.";
+            if (this.isRestrictionError(err)) {
+                this.handleRestrictionError(err);
+            } else {
+                this.messagesError = err.message || "Failed to upload file.";
+            }
         } finally {
             this.uploading = false;
             this.update();
@@ -433,6 +461,7 @@ export default class MessagingPage extends Component {
     
     async sendMessage() {
         if (this.sending || this.uploading || !this.activeConversationId) return;
+        if (this.isSubscriptionRestricted()) return;
     
         // If a file is staged, the send button uploads it (caption is optional).
         if (this.pendingFile) {
@@ -457,7 +486,11 @@ export default class MessagingPage extends Component {
             this.messageDraft = "";
         } catch (error) {
             console.error("Failed to send message:", error);
-            this.messagesError = error.message || "Failed to send message.";
+            if (this.isRestrictionError(error)) {
+                this.handleRestrictionError(error);
+            } else {
+                this.messagesError = error.message || "Failed to send message.";
+            }
         } finally {
             this.sending = false;
             this.update();
@@ -762,6 +795,7 @@ export default class MessagingPage extends Component {
             "div",
             { class: "dashboard-card chat-thread-card mp-thread" },
             this.renderThreadStatusBar(),
+            this.renderSubscriptionRestrictionBar(),
             this.messagesError
                 ? h(
                       "div",
@@ -841,6 +875,41 @@ export default class MessagingPage extends Component {
         });
     
         return out;
+    }
+    renderSubscriptionRestrictionBar() {
+        if (!this.isSubscriptionRestricted()) return null;
+    
+        return h(
+            "div",
+            { class: "mp-status-bar mp-status-bar--restricted", role: "alert" },
+            h("span", { class: "mp-status-bar__icon" }, icon(MI.alert, 16)),
+            h(
+                "p",
+                { class: "mp-status-bar__text" },
+                this.doctor?.subscription_message ||
+                    "Your subscription is overdue. Renew to send messages to patients."
+            ),
+            h(
+                "button",
+                {
+                    type: "button",
+                    class: "btn btn-outline mp-reopen",
+                    onclick: () => this.goToSubscription(),
+                },
+                "Renew"
+            )
+        );
+    }
+    
+    goToSubscription() {
+        // Fall back to a hash change if the parent didn't give us onNavigate.
+        if (typeof this.onNavigate === "function") {
+            this.onNavigate("settings", "subscription");
+            return;
+        }
+        window.dispatchEvent(new CustomEvent("dashboard:navigate", {
+            detail: { tab: "settings", settingsView: "subscription" }
+        }));
     }
     
     renderThreadStatusBar() {
@@ -957,8 +1026,18 @@ export default class MessagingPage extends Component {
     renderComposer() {
         const conversation = this.activeConversation || {};
         const isClosed = conversation.status === "closed";
+        const isRestricted = this.isSubscriptionRestricted();
+        const isReadOnly = isClosed || isRestricted;
         const isBusy = this.sending || this.uploading;
         const hasDraft = !!this.messageDraft.trim();
+    
+        const placeholder = isRestricted
+            ? "Renew your subscription to send messages"
+            : isClosed
+                ? "Reopen the conversation to send a message"
+                : this.pendingFile
+                    ? "Add a caption (optional)…"
+                    : "Type a message...";
     
         return h(
             "div",
@@ -973,7 +1052,7 @@ export default class MessagingPage extends Component {
                         type: "button",
                         class: "mp-attach-btn",
                         "aria-label": "Attach file",
-                        disabled: isClosed || isBusy,
+                        disabled: isReadOnly || isBusy,
                         onclick: () => this.pickFile(),
                     },
                     icon(["M12 5v14", "M5 12h14"], 22)
@@ -982,13 +1061,9 @@ export default class MessagingPage extends Component {
                     rows: 1,
                     class: "mp-composer__input",
                     "aria-label": "Message",
-                    placeholder: isClosed
-                        ? "Reopen the conversation to send a message"
-                        : this.pendingFile
-                            ? "Add a caption (optional)…"
-                            : "Type a message...",
+                    placeholder,
                     value: this.messageDraft,
-                    disabled: isClosed || isBusy,
+                    disabled: isReadOnly || isBusy,
                     oninput: (e) => this.setMessageDraft(e.target.value),
                     onkeydown: (e) => {
                         if (e.key === "Enter" && !e.shiftKey) {
@@ -1003,7 +1078,7 @@ export default class MessagingPage extends Component {
                         type: "button",
                         class: "mp-send",
                         "aria-label": "Send message",
-                        disabled: isClosed || isBusy || (!this.pendingFile && !hasDraft),
+                        disabled: isReadOnly || isBusy || (!this.pendingFile && !hasDraft),
                         onclick: () => this.sendMessage(),
                     },
                     isBusy
