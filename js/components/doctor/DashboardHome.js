@@ -109,6 +109,9 @@ export default class DashboardHome extends Component {
                 fresh.todays_queue           !== this.doctor?.todays_queue           ||
                 fresh.upcoming               !== this.doctor?.upcoming               ||
                 fresh.completed              !== this.doctor?.completed              ||
+                fresh.subscription_message         !== this.doctor?.subscription_message         ||
+                fresh.subscription_access_restricted !== this.doctor?.subscription_access_restricted ||
+                fresh.subscription_lookup_failed   !== this.doctor?.subscription_lookup_failed   ||
                 fresh.patients               !== this.doctor?.patients;
     
             if (meaningful) {
@@ -232,9 +235,10 @@ export default class DashboardHome extends Component {
         const status = (this.doctor?.subscription_status || "active").toLowerCase();
         if (status === "active" || status === "trialing") return "success";
         if (status === "past_due" || status === "expiring") return "warning";
-        if (status === "cancelled" || status === "expired") return "danger";
+        if (status === "suspended" || status === "cancelled" || status === "expired") return "danger";
         return "neutral";
     }
+    
     getSubscriptionLabel() {
         const status = (this.doctor?.subscription_status || "active").toLowerCase();
         return {
@@ -242,6 +246,7 @@ export default class DashboardHome extends Component {
             trialing: "Free trial",
             past_due: "Payment overdue",
             expiring: "Expiring soon",
+            suspended: "Suspended",       
             cancelled: "Cancelled",
             expired: "Expired"
         }[status] || "Active";
@@ -256,6 +261,7 @@ export default class DashboardHome extends Component {
             "div",
             { class: "doctor-home" },
             this.renderHero(),
+            this.renderSubscriptionRestrictionBanner(),
             this.renderStatusBanner(),
             this.renderServicesSetupBanner(),
             this.renderStatistics(),
@@ -326,6 +332,33 @@ export default class DashboardHome extends Component {
         h("span", { class: "action-banner__chevron" }, icon(ICONS.chevron, 18))
     );
 }
+renderSubscriptionRestrictionBanner() {
+    const lookupFailed = Boolean(this.doctor?.subscription_lookup_failed);
+    const status = (this.doctor?.subscription_status || "").toLowerCase();
+    const restricted =
+        Boolean(this.doctor?.subscription_access_restricted) ||
+        status === "suspended";
+
+    if (lookupFailed) {
+        return this.renderActionBanner({
+            tone: "warning",
+            iconPaths: ICONS.alert,
+            title: "Couldn't load subscription status",
+            text: "Refresh in a moment. Some features may be unavailable.",
+            onClick: () => this.onNavigate("settings", "subscription")
+        });
+    }
+
+    if (!restricted) return null;
+
+    return this.renderActionBanner({
+        tone: "danger",
+        iconPaths: ICONS.alert,
+        title: "Subscription overdue",
+        text: this.doctor?.subscription_message || "Renew to restore access.",
+        onClick: () => this.onNavigate("settings", "subscription")
+    });
+}
 
 renderStatusBanner() {
         const status = (
@@ -381,12 +414,13 @@ renderStatusBanner() {
         const planName = this.doctor.subscription_plan_name || "Starter";
         const status = (this.doctor.subscription_status || "active").toLowerCase();
         const tone = this.getSubscriptionTone();
-        const needsAttention = status === "past_due" || status === "expiring" || status === "expired";
+        const needsAttention = status === "past_due" || status === "expiring" || status === "expired" || status === "suspended";
     
         const note = {
             past_due: "Your last payment didn't go through. Resolve it to keep your plan benefits.",
             expiring: "Your plan is about to expire. Renew to avoid losing your benefits.",
             expired: "Your plan has expired. Renew to restore your benefits."
+            suspended: "Your plan is suspended due to non-payment. Renew to restore access."
         }[status];
     
         return h(
