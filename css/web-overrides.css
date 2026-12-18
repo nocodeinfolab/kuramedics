@@ -1,0 +1,44 @@
+/* =====================================================================
+   Mobile-WEB header sizing.
+   The native app (html.is-native) keeps the big headers that clear the
+   camera / status bar. Everything else gets compact headers.
+   Desktop (>= 900px) is untouched.
+   ===================================================================== */
+
+@media (max-width: 899px) {
+
+  /* No status-bar space to reserve in a browser */
+  html:not(.is-native) {
+    --safe-area-top: 0px;
+  }
+
+  /* ---------- Doctor ---------- */
+  html:not(.is-native) .doctor-dashboard .dashboard-header {
+    height: 170px;                       /* native: 220px */
+    padding-top: var(--space-5);
+  }
+  html:not(.is-native) .doctor-dashboard__content {
+    padding-top: calc(170px + var(--space-4));
+  }
+
+  /* Doctor sub-pages (Profile, Services, etc.) */
+  html:not(.is-native) .doctor-dashboard {
+    --page-hero-h: 150px;                /* native: 168px + safe-area-top */
+  }
+  html:not(.is-native) .doctor-dashboard .dashboard-header.page-hero {
+    height: var(--page-hero-h);
+    padding-top: var(--space-5);
+  }
+  html:not(.is-native) .doctor-dashboard__content:has(.page-hero) {
+    padding-top: calc(var(--page-hero-h) + var(--space-4));
+  }
+
+  /* ---------- Patient ---------- */
+  html:not(.is-native) .patient-dashboard .dashboard-header {
+    height: 140px;                       /* native: 180px */
+    padding-top: var(--space-5);
+  }
+  html:not(.is-native) .patient-dashboard__content {
+    padding-top: calc(140px + var(--space-4));
+  }
+}
