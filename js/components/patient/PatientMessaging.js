@@ -231,6 +231,17 @@ export default class PatientMessaging extends Component {
 
     setMessageDraft(value) {
         this.messageDraft = value;
+        this.syncSendButtonState();
+    }
+    
+    syncSendButtonState() {
+        const btn = this.el?.querySelector(".pm-send-btn");
+        if (!btn) return;
+        const conversation = this.activeConversation || {};
+        const isClosed = conversation.status !== "open";
+        const isBusy = this.sending || this.uploading;
+        const hasDraft = !!this.messageDraft.trim();
+        btn.disabled = isBusy || isClosed || (!this.pendingFile && !hasDraft);
     }
 
     pickFile() {
