@@ -9,6 +9,12 @@
       content="YerosCare connects patients with independently verified doctors nearby through AI-guided triage, and gives doctors everything they need to run a private clinic online."
     />
     <meta name="theme-color" content="#4b2e83" />
+    <script>
+      
+      if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+        document.documentElement.classList.add('is-native');
+      }
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -40,6 +46,7 @@
     <link rel="stylesheet" href="/css/admin-dashboard.css" />
     <link rel="stylesheet" href="/css/doctor-public-profile.css" />
     <link rel="stylesheet" href="/css/auth.css" />
+    <link rel="stylesheet" href="/css/web-overrides.css" />
     
   </head>
   <body>
