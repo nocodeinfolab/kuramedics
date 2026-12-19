@@ -2971,29 +2971,27 @@
     color: var(--color-ink, #0f172a);
 }
 
-.doctor-messages .mp-hero {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  width: 100%;
-}
-.doctor-messages .mp-hero__text { flex: 1; min-width: 0; }
+.doctor-messages .mp-mobile-only { display: none; }
 
-.doctor-messages .mp-back {
-  border: 1px solid rgba(255, 255, 255, 0.24);
-}
+@media (max-width: 899px) {
+  .doctor-messages .mp-desktop-only { display: none; }
+  .doctor-messages .mp-mobile-only { display: block; }
 
-.doctor-messages .mp-thread-head .dashboard-greeting {
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-}
-.doctor-dashboard .doctor-messages .mp-thread-head .dashboard-title {
-  font-size: clamp(1.5rem, 6vw, 1.9rem);
-  letter-spacing: -0.01em;
-}
-.doctor-messages .mp-thread-head .dashboard-subtitle {
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  .doctor-messages .mp-back {
+    border: 1px solid rgba(255, 255, 255, 0.24);
+  }
+  .doctor-messages .mp-thread-head .dashboard-greeting {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+  }
+  .doctor-dashboard .doctor-messages .mp-thread-head .dashboard-title {
+    font-size: clamp(1.5rem, 6vw, 1.9rem);
+    letter-spacing: -0.01em;
+  }
+  .doctor-messages .mp-thread-head .dashboard-subtitle {
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
