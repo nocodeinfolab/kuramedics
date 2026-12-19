@@ -3,6 +3,74 @@ import { h } from "../../../utils/dom.js";
 import doctorProfileService from "../../../services/doctorProfileService.js";
 import apiService from "../../../services/api.js";
 
+const SPECIALTIES = [
+  // Core / broad
+  "General Practice",
+  "Family Medicine",
+  "Emergency Medicine",
+  "Public Health & Community Medicine",
+
+  // Internal Medicine
+  "Internal Medicine",
+  "Cardiology",
+  "Dermatology",
+  "Endocrinology",
+  "Gastroenterology",
+  "Geriatrics",
+  "Haematology",
+  "Infectious Disease",
+  "Nephrology",
+  "Neurology",
+  "Pulmonology",
+  "Rheumatology",
+  "Clinical Pharmacology",
+
+  // Surgery
+  "Surgery",
+  "Cardiothoracic Surgery",
+  "Neurosurgery",
+  "Orthopaedics",
+  "Paediatric Surgery",
+  "Plastic Surgery",
+  "Urology",
+
+  // O&G
+  "Obstetrics & Gynaecology",
+  "Feto‑Maternal Medicine",
+  "Gynaecologic Oncology",
+
+  // Paediatrics
+  "Paediatrics",
+  "Neonatology",
+  "Paediatric Cardiology",
+  "Paediatric Haematology/Oncology",
+  "Paediatric Neurology",
+
+  // Psychiatry
+  "Psychiatry",
+
+  // Ophthalmology / ENT
+  "Ophthalmology",
+  "Otorhinolaryngology (ENT)",
+
+  // Diagnostics
+  "Radiology",
+  "Radiation & Clinical Oncology",
+  "Pathology",
+  "Chemical Pathology",
+  "Medical Microbiology",
+  "Haematology & Blood Transfusion",
+  "Histopathology",
+  "Nuclear Medicine",
+
+  // Dental
+  "Dental Surgery",
+  "Periodontology",
+  "Conservative Dentistry",
+  "Oral & Maxillofacial Surgery",
+  "Orthodontics",
+];
+
 export default class DoctorProfilePage extends Component {
     constructor(doctor = {}, onBack = () => {}) {
         super();
@@ -363,6 +431,35 @@ export default class DoctorProfilePage extends Component {
             this.update();
         }
     }
+    renderSpecializationInput() {
+      const id = "profile-specialization";
+      const listId = "specialty-options";
+    
+      return h(
+        "div",
+        { class: "form-group" },
+        h("label", { class: "form-label", for: id }, "Specialization"),
+        h("input", {
+          id,
+          class: "form-input",
+          type: "text",
+          required: true,
+          value: this.profile.specialization ?? "",
+          list: listId,                
+          autocomplete: "off",
+          placeholder: "Start typing…",
+          oninput: (e) => { this.profile.specialization = e.target.value; },
+        }),
+        h(
+          "datalist",
+          { id: listId },
+          ...SPECIALTIES.map((specialty) =>
+            h("option", { value: specialty })
+          )
+        ),
+        h("p", { class: "form-hint" }, "Type to search. Pick from the list or enter your own title."),
+      );
+    }
 
     renderPersonalInfoCard() {
         return h(
@@ -370,7 +467,7 @@ export default class DoctorProfilePage extends Component {
             { class: "dashboard-card" },
             h("h2", { style: "margin: 0 0 var(--space-4);" }, "Personal Information"),
             this.renderInput("Full Name", "full_name", "text", true, { attrs: { autocomplete: "name" } }),
-            this.renderInput("Specialization", "specialization", "text", true, { hint: "e.g. Cardiologist, Paediatrician" }),
+            this.renderSpecializationInput(), 
             this.renderTextarea("Bio", "bio")
         );
     }
