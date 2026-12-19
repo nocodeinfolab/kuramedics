@@ -36,7 +36,7 @@ const SPECIALTIES = [
 
   // O&G
   "Obstetrics & Gynaecology",
-  "Feto‑Maternal Medicine",
+  "Feto-Maternal Medicine",
   "Gynaecologic Oncology",
 
   // Paediatrics
@@ -432,33 +432,63 @@ export default class DoctorProfilePage extends Component {
         }
     }
     renderSpecializationInput() {
-      const id = "profile-specialization";
-      const listId = "specialty-options";
+        return h("div", { class: "form-group" },
+            h("label", { class: "form-label", for: "profile-specialization" }, "Specialization"),
+            h("div", { class: "combo" },
+                h("input", {
+                    id: "profile-specialization",
+                    class: "form-input combo__input",
+                    required: true,
+                    value: this.profile.specialization || "",
+                    placeholder: "Search or type…",
+                    autocomplete: "off",
+                    oninput: (e) => {
+                        this.profile.specialization = e.target.value;
+                        this.updateSpecialtyList(e.target.value);
+                    },
+                    onfocus: () => this.toggleSpecialtyList(true),
+                    onblur: () => setTimeout(() => this.toggleSpecialtyList(false), 120),
+                }),
+                h("div", { id: "specialty-menu", class: "combo__menu", hidden: true }),
+            ),
+        );
+    }
     
-      return h(
-        "div",
-        { class: "form-group" },
-        h("label", { class: "form-label", for: id }, "Specialization"),
-        h("input", {
-          id,
-          class: "form-input",
-          type: "text",
-          required: true,
-          value: this.profile.specialization ?? "",
-          list: listId,                
-          autocomplete: "off",
-          placeholder: "Start typing…",
-          oninput: (e) => { this.profile.specialization = e.target.value; },
-        }),
-        h(
-          "datalist",
-          { id: listId },
-          ...SPECIALTIES.map((specialty) =>
-            h("option", { value: specialty })
-          )
-        ),
-        h("p", { class: "form-hint" }, "Type to search. Pick from the list or enter your own title."),
-      );
+    toggleSpecialtyList(show) {
+        const menu = this.el?.querySelector("#specialty-menu");
+        if (!menu) return;
+        menu.hidden = !show;
+        if (show) this.updateSpecialtyList(this.profile.specialization || "");
+    }
+    
+    updateSpecialtyList(query) {
+        const menu = this.el?.querySelector("#specialty-menu");
+        if (!menu) return;
+        const q = (query || "").trim().toLowerCase();
+        const matches = q
+            ? SPECIALTIES.filter((s) => s.toLowerCase().includes(q))
+            : SPECIALTIES;
+    
+        if (!matches.length) {
+            menu.replaceChildren(h("p", { class: "combo__empty" }, "No matches — your text will be used as-is."));
+            return;
+        }
+    
+        menu.replaceChildren(
+            ...matches.slice(0, 40).map((item) =>
+                h("button", {
+                    type: "button",
+                    class: "combo__option",
+                    onmousedown: (e) => {
+                        e.preventDefault();                    
+                        this.profile.specialization = item;
+                        const input = this.el?.querySelector("#profile-specialization");
+                        if (input) input.value = item;
+                        this.toggleSpecialtyList(false);
+                    },
+                }, item)
+            )
+        );
     }
 
     renderPersonalInfoCard() {
