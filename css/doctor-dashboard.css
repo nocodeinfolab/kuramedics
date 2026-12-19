@@ -2995,3 +2995,42 @@
     text-overflow: ellipsis;
   }
 }
+.combo { position: relative; }
+
+.combo__menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 260px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid var(--color-line-strong, #d8d8e0);
+    border-radius: 10px;
+    margin-top: 4px;
+    box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12);
+    z-index: 20;
+}
+
+.combo__option {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    border: none;
+    background: transparent;
+    text-align: left;
+    font-size: 0.95rem;
+    color: var(--color-ink, #1d1531);
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f5;
+}
+
+.combo__option:last-child { border-bottom: none; }
+.combo__option:hover, .combo__option:active { background: #f5f5fb; }
+
+.combo__empty {
+    padding: 12px 14px;
+    font-size: 0.85rem;
+    color: #8b8b9a;
+    margin: 0;
+}
