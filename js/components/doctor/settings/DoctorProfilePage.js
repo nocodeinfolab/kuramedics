@@ -464,6 +464,7 @@ export default class DoctorProfilePage extends Component {
     updateSpecialtyList(query) {
         const menu = this.el?.querySelector("#specialty-menu");
         if (!menu) return;
+        menu.hidden = false;                      // ← new line: any filter change shows the menu
         const q = (query || "").trim().toLowerCase();
         const matches = q
             ? SPECIALTIES.filter((s) => s.toLowerCase().includes(q))
@@ -475,12 +476,12 @@ export default class DoctorProfilePage extends Component {
         }
     
         menu.replaceChildren(
-            ...matches.slice(0, 40).map((item) =>
+            ...matches.map((item) =>
                 h("button", {
                     type: "button",
                     class: "combo__option",
                     onmousedown: (e) => {
-                        e.preventDefault();                    
+                        e.preventDefault();
                         this.profile.specialization = item;
                         const input = this.el?.querySelector("#profile-specialization");
                         if (input) input.value = item;
