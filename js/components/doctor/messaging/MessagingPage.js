@@ -352,13 +352,17 @@ export default class MessagingPage extends Component {
         this.syncSendButtonState();
     }
     syncSendButtonState() {
-        const btn = this.el?.querySelector(".dm-send-btn"); // adjust class to whatever doctor's send button uses
+        const btn = this.el?.querySelector(".mp-send");
         if (!btn) return;
+
         const conversation = this.activeConversation || {};
-        const isClosed = conversation.status !== "open";
+        const isClosed = conversation.status === "closed";
+        const isRestricted = this.isSubscriptionRestricted();
+        const isReadOnly = isClosed || isRestricted;
         const isBusy = this.sending || this.uploading;
         const hasDraft = !!this.messageDraft.trim();
-        btn.disabled = isBusy || isClosed || (!this.pendingFile && !hasDraft);
+
+        btn.disabled = isReadOnly || isBusy || (!this.pendingFile && !hasDraft);
     }
 
     pickFile() {
