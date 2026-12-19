@@ -771,32 +771,30 @@ export default class MessagingPage extends Component {
     renderThreadHeader() {
         const conversation = this.activeConversation || {};
         const statusLabel = STATUS_LABELS[conversation.status] || conversation.status;
-        const tone = STATUS_TONES[conversation.status] || "neutral";
         const name = conversation.patient_name || "Conversation";
-    
+
         return h(
             "section",
             { class: "dashboard-header chat-thread-header mp-thread-head" },
             h(
-                "button",
-                {
-                    type: "button",
-                    class: "mp-back",
-                    "aria-label": "Back to messages",
-                    onclick: () => this.closeThread(),
-                },
-                icon(MI.back, 20)
-            ),
-            h("div", { class: "mp-avatar mp-avatar--light" }, getInitials(name)),
-            h(
                 "div",
-                { class: "mp-thread-head__text" },
-                h("h1", { class: "dashboard-title" }, name),
+                { class: "mp-hero" },
                 h(
-                    "span",
-                    { class: `hero-chip hero-chip--${tone === "success" ? "success" : "neutral"}` },
-                    h("span", { class: "hero-chip__dot" }),
-                    statusLabel
+                    "button",
+                    {
+                        type: "button",
+                        class: "mp-back",
+                        "aria-label": "Back to messages",
+                        onclick: () => this.closeThread(),
+                    },
+                    icon(MI.back, 18)
+                ),
+                h(
+                    "div",
+                    { class: "mp-hero__text" },
+                    h("p", { class: "dashboard-greeting" }, "Conversation"),
+                    h("h1", { class: "dashboard-title" }, name),
+                    h("p", { class: "dashboard-subtitle" }, `Status: ${statusLabel}`)
                 )
             )
         );
