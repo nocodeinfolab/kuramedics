@@ -771,35 +771,38 @@ export default class MessagingPage extends Component {
     renderThreadHeader() {
         const conversation = this.activeConversation || {};
         const statusLabel = STATUS_LABELS[conversation.status] || conversation.status;
+        const tone = STATUS_TONES[conversation.status] || "neutral";
         const name = conversation.patient_name || "Conversation";
 
         return h(
             "section",
             { class: "dashboard-header chat-thread-header mp-thread-head" },
             h(
+                "button",
+                {
+                    type: "button",
+                    class: "mp-back",
+                    "aria-label": "Back to messages",
+                    onclick: () => this.closeThread(),
+                },
+                icon(MI.back, 20)
+            ),
+            h("div", { class: "mp-avatar mp-avatar--light mp-desktop-only" }, getInitials(name)),
+            h(
                 "div",
-                { class: "mp-hero" },
+                { class: "mp-thread-head__text" },
+                h("p", { class: "dashboard-greeting mp-mobile-only" }, "Conversation"),
+                h("h1", { class: "dashboard-title" }, name),
                 h(
-                    "button",
-                    {
-                        type: "button",
-                        class: "mp-back",
-                        "aria-label": "Back to messages",
-                        onclick: () => this.closeThread(),
-                    },
-                    icon(MI.back, 18)
+                    "span",
+                    { class: `hero-chip hero-chip--${tone === "success" ? "success" : "neutral"} mp-desktop-only` },
+                    h("span", { class: "hero-chip__dot" }),
+                    statusLabel
                 ),
-                h(
-                    "div",
-                    { class: "mp-hero__text" },
-                    h("p", { class: "dashboard-greeting" }, "Conversation"),
-                    h("h1", { class: "dashboard-title" }, name),
-                    h("p", { class: "dashboard-subtitle" }, `Status: ${statusLabel}`)
-                )
+                h("p", { class: "dashboard-subtitle mp-mobile-only" }, `Status: ${statusLabel}`)
             )
         );
     }
-
     renderThread() {
         return h(
             "div",
