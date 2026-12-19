@@ -42,3 +42,15 @@
     padding-top: calc(140px + var(--space-4));
   }
 }
+  /* ---------- Message thread height (web only) ---------- */
+  /* Patient: 140 header + 16 gap above; 64 nav + 24 + 24 padding below */
+  html:not(.is-native) .patient-messaging .pm-thread-card {
+    height: calc(100dvh - 275px);        /* native: 320px */
+    min-height: 300px;
+  }
+
+  /* Doctor: 170 header + 16 gap above; 64 nav + 24 padding below */
+  html:not(.is-native) .doctor-messages .mp-thread {
+    height: calc(100dvh - 285px);        /* native: 320px */
+    min-height: 290px;
+  }
